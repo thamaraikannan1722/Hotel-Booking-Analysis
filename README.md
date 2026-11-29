@@ -92,7 +92,8 @@ Calculated cancellation rates for each group.
 
 ## 📊 Power BI Dashboard
 
-![HOTEL BOOKING DASHBOARD]()
+![HOTEL BOOKING DASHBOARD](https://github.com/thamaraikannan1722/Hotel-Booking-Analysis/blob/50a90d643c58d8162d80a9ff0d0053237506e121/POWER%20BI/Hotel%20bookings.png)
+![Cancellation Dashboard]()
 
 Created a two-page interactive report.
 
