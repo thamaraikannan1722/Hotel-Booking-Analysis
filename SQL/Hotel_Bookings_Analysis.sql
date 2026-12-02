@@ -17,10 +17,19 @@ select is_canceled , COUNT(*) as Total_bookings from Hotel_Bookings group by is_
 1.which booking channels bring the most bookings, and which cancel most ?
 --------------------------------------------------------------------------
 
-select Distribution_channel, count(*) as Total_booking ,
+select Distribution_channel, 
+count(*) as Total_booking ,
 sum(case when is_canceled = 1 then 1 else 0 end) as Bookings_Cancelled,
-cast(sum(case when is_canceled =1 then 1.0 else 0 end) * 100/count(*) as decimal(10,2))as Cancelation_Rate from Hotel_Bookings
+cast(sum(case when is_canceled =1 then 1.0 else 0 end) * 100.0/count(*) as decimal(10,2))as Cancelation_Rate from Hotel_Bookings
 group by Distribution_channel order by Total_booking desc
+
+Overall cancellation rate
+-------------------------------------------------------------------
+
+select count(*) as Total_Bookings, sum (is_canceled) as Cancelled_Bookings,
+count(*) - sum(is_canceled) as Not_cancelled_bookings,
+cast (sum (is_canceled) * 100.0/count(*) as decimal(10,2)) as Overall_cancellation_rate
+from Hotel_Bookings
 
 2.How does lead time (Days booked in advance) affect cancellation ?
 --------------------------------------------------------------------
@@ -34,7 +43,7 @@ when try_convert (int,lead_time) > 90 then 'above 90 days' else 'unknown'end as 
 
 count (*) as total_bookings, 
 sum(case when is_canceled=1 then 1 else 0 end ) as calculation_booking,
-cast(100*sum(case when is_canceled =1 then 1 else 0 end)/count(*) as decimal(10,2)) as canceled_rate from Hotel_Bookings
+cast(100.0 * sum(case when is_canceled =1 then 1 else 0 end)/count(*) as decimal(10,2)) as canceled_rate from Hotel_Bookings
 
 group by
 case 
@@ -49,7 +58,7 @@ order by canceled_rate desc
 
 select arrival_date_month, count (*) as total_bookings,
 sum (case when is_canceled = 1 then 1 else 0 end ) as booking_canceled,
-CAST(sum(case when is_canceled = 1 then 1.0 else 0 end)*100/COUNT(*) as decimal(10,2) )as canceled_rate
+CAST(sum(case when is_canceled = 1 then 1.0 else 0 end)*100.0/COUNT(*) as decimal(10,2) )as canceled_rate
 from Hotel_Bookings 
 GROUP BY arrival_date_month 
 ORDER BY case arrival_date_month
@@ -68,22 +77,23 @@ when 'December' then 12 end
 
 select case when arrival_date_month in ('december','january','february') then 'winter'
 when arrival_date_month in ('march','april','may') then 'spring'
-when arrival_date_month in ('june','july','august') then 'summary' else 'autumn' end as season,
+when arrival_date_month in ('june','july','august') then 'summer' else 'autumn' end as season,
 COUNT(*) as total_bookings,
 sum(case when is_canceled = 1 then 1 else 0 end) as booking_canceled from Hotel_Bookings
 group by case when arrival_date_month in ('december','january','february') then 'winter'
 when arrival_date_month in ('march','april','may') then 'spring'
-when arrival_date_month in ('june','july','august') then 'summary' else 'autumn' end
-order by total_bookings
+when arrival_date_month in ('june','july','august') then 'summer' else 'autumn' end
+order by total_bookings desc
 
 4.Which customer types are most valuable ?
 -------------------------------------------
 
 select customer_type ,COUNT(*) as total_bookings,
 sum(case when is_canceled =1 then 1 else 0 end ) as booking_canceled,
-cast(sum(case when is_canceled = 0 then adr* (stays_in_weekend_nights + stays_in_weekend_nights) else 0 end) as decimal(10,2)) as estimate_revenue,
+cast(sum(case when is_canceled = 0 then adr * (stays_in_week_nights + stays_in_weekend_nights) else 0 end) as decimal(10,2)) as estimate_revenue,
 CAST(avg (adr) as decimal(10,2) )as average_rate from Hotel_Bookings
 group by customer_type order  by estimate_revenue desc 
+
 
 
 
